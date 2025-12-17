@@ -25,9 +25,10 @@ const initialAadhaarNumbers = [
 
 const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).digest('hex');
 
-const initialVoters: Voter[] = initialAadhaarNumbers.map(aadhaar => ({
+const initialVoters: Voter[] = initialAadhaarNumbers.map((aadhaar, index) => ({
   token: hashAadhaar(aadhaar),
-  has_voted: aadhaar === '345678901234',
+  // Mark some as voted for dummy data
+  has_voted: index < 2 || aadhaar === '345678901234',
 }));
 
 
@@ -35,10 +36,29 @@ const initialVoters: Voter[] = initialAadhaarNumbers.map(aadhaar => ({
 
 let candidates: Candidate[] = [...initialCandidates];
 let voters: Voter[] = [...initialVoters];
-let ledger: LedgerEntry[] = [];
+
+const createLedgerEntry = (voterToken: string, candidateId: string, timestamp: number, previous_block_hash: string | null, id: number): LedgerEntry => {
+    const voteData = {
+        token: voterToken,
+        candidate_id: candidateId,
+        timestamp: timestamp,
+        previous_block_hash: previous_block_hash,
+    };
+    const block_hash = createHash('sha256').update(JSON.stringify(voteData)).digest('hex');
+    return { id, ...voteData, block_hash };
+};
+
+const initialLedger: LedgerEntry[] = [
+    createLedgerEntry(initialVoters[0].token, 'c2', Date.now() - 60000 * 5, null, 1),
+    createLedgerEntry(initialVoters[1].token, 'c1', Date.now() - 60000 * 3, 'hash1', 2),
+];
+initialLedger[1].previous_block_hash = initialLedger[0].block_hash;
+
+
+let ledger: LedgerEntry[] = [...initialLedger];
 let unlockTokens: UnlockToken[] = [];
 let systemState: SystemState = { systemPaused: false };
-let recentVoteTimestamps: number[] = [];
+let recentVoteTimestamps: number[] = [Date.now() - 60000 * 5, Date.now() - 60000 * 3];
 
 
 // --- DATA ACCESS FUNCTIONS ---
@@ -79,19 +99,7 @@ export const getLedger = async (): Promise<LedgerEntry[]> => {
 
 export const addVoteToLedger = async (voterToken: string, candidateId: string): Promise<LedgerEntry> => {
   const previousBlockHash = ledger.length > 0 ? ledger[ledger.length - 1].block_hash : null;
-  const newVoteData = {
-      token: voterToken,
-      candidate_id: candidateId,
-      timestamp: Date.now(),
-      previous_block_hash: previousBlockHash,
-  };
-  const blockHash = createHash('sha256').update(JSON.stringify(newVoteData)).digest('hex');
-  
-  const newLedgerEntry: LedgerEntry = {
-    id: ledger.length + 1,
-    ...newVoteData,
-    block_hash: blockHash
-  };
+  const newLedgerEntry = createLedgerEntry(voterToken, candidateId, Date.now(), previousBlockHash, ledger.length + 1);
 
   ledger.push(newLedgerEntry);
   recentVoteTimestamps.push(newLedgerEntry.timestamp);
