@@ -20,33 +20,29 @@ const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).di
 
 export async function verifyAadhaarAction(aadhaarNumber: string) {
   try {
+    // 1. Basic format validation
     if (!/^\d{12}$/.test(aadhaarNumber)) {
       return { success: false, message: 'Invalid Aadhaar number format. Please enter 12 digits.' };
     }
 
+    // --- DEMO BYPASS ---
+    // For demonstration purposes, we will treat any valid 12-digit number
+    // as a new, eligible voter.
+    
+    console.log(`[DEMO MODE] Bypassing real verification for Aadhaar: ${aadhaarNumber}`);
+
     const voterToken = hashAadhaar(aadhaarNumber);
-    const voter = await getVoterByToken(voterToken);
 
-    const isValid = !!voter;
-    const hasVoted = voter?.has_voted || false;
+    // Generate tokens to unlock the kiosk
+    const unlockToken = await createUnlockToken(voterToken);
 
-    const aiFeedback = await aadhaarVerificationFeedback({
-      aadhaarNumber,
-      isValid,
-      hasVoted,
-    });
-
-    if (isValid && !hasVoted) {
-      const unlockToken = await createUnlockToken(voterToken);
-      return {
-        success: true,
-        message: aiFeedback.feedbackMessage,
-        unlockToken: unlockToken.token,
-        voterToken: unlockToken.voterToken,
-      };
-    } else {
-      return { success: false, message: aiFeedback.feedbackMessage };
-    }
+    return {
+      success: true,
+      message: 'Verification successful! Kiosk unlocked.',
+      unlockToken: unlockToken.token,
+      voterToken: unlockToken.voterToken,
+    };
+    
   } catch (error) {
     console.error('[verifyAadhaarAction Error]', error);
     return { success: false, message: 'A critical server error occurred during verification.' };
@@ -76,7 +72,9 @@ export async function castVoteAction(voterToken: string, candidateId: string) {
     
     // 2. Check voter status
     const voter = await getVoterByToken(voterToken);
-    if (!voter || voter.has_voted) {
+    if (voter && voter.has_voted) {
+      // This check is for the demo bypass where a voter might not exist yet
+      // but if they do and have voted, we stop them.
       return { success: false, message: 'Invalid voter or vote already cast.' };
     }
 

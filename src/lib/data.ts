@@ -37,24 +37,19 @@ const initializeDatabase = () => {
     { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: 'Diamond', photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: 'female portrait' },
   ];
   
-  // 2. Define all raw Aadhaar numbers
-  const allAadhaarNumbers = [
-    // Demo users (will have has_voted: false)
-    '123456789012', 
-    '111122223333', 
-    '444455556666',
-    // Pre-voted users (will have has_voted: true)
+  // 2. Define all raw Aadhaar numbers for pre-population
+  const initialAadhaarNumbers = [
+    // These users have already voted
     '210987654321', '345678901234', '456789012345',
     '567890123456', '678901234567', '789012345678', '890123456789',
     '987654321098', '876543210987', '765432109876', '654321098765',
   ];
-  const demoAadhaarNumbers = new Set(['123456789012', '111122223333', '444455556666']);
 
-  // 3. Create the initial voter list
-  DB.voters = allAadhaarNumbers.map(aadhaar => {
+  // 3. Create the initial voter list for pre-voted users
+  DB.voters = initialAadhaarNumbers.map(aadhaar => {
     return {
       token: hashAadhaar(aadhaar),
-      has_voted: !demoAadhaarNumbers.has(aadhaar), 
+      has_voted: true, 
     };
   });
 
@@ -65,13 +60,12 @@ const initializeDatabase = () => {
     return { id, ...voteData, block_hash };
   };
 
-  const votedVoters = DB.voters.filter(v => v.has_voted);
   let lastHash: string | null = null;
   
-  DB.ledger = votedVoters.map((voter, index) => {
+  DB.ledger = DB.voters.map((voter, index) => {
     const candidateId = DB.candidates[index % DB.candidates.length].id;
     // Spread out initial votes over the last few hours
-    const timestamp = Date.now() - (votedVoters.length - index) * 60000 * (Math.random() * 5 + 5); 
+    const timestamp = Date.now() - (DB.voters.length - index) * 60000 * (Math.random() * 5 + 5); 
     const entry = createLedgerEntry(voter.token, candidateId, timestamp, lastHash, index + 1);
     lastHash = entry.block_hash;
     return entry;
@@ -109,9 +103,13 @@ export const getVoters = async (): Promise<Voter[]> => {
 };
 
 export const markVoterAsVoted = async (token: string): Promise<void> => {
-    const voter = DB.voters.find(v => v.token === token);
+    let voter = DB.voters.find(v => v.token === token);
     if (voter) {
         voter.has_voted = true;
+    } else {
+        // For the demo bypass, the voter might not exist yet. Add them.
+        voter = { token, has_voted: true };
+        DB.voters.push(voter);
     }
     return Promise.resolve();
 };
