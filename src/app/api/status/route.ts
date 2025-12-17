@@ -1,4 +1,4 @@
-import { getSystemState } from '@/lib/data';
+import { getSystemState } from '@/lib/data.tsx';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';

@@ -1,4 +1,4 @@
-import { getLedger } from '@/lib/data';
+import { getLedger } from '@/lib/data.tsx';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
