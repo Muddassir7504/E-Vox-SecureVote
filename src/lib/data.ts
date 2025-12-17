@@ -29,59 +29,59 @@ const initializeDatabase = () => {
   // Hash function for Aadhaar numbers
   const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).digest('hex');
 
-  // Define initial candidates
-  const initialCandidates: Candidate[] = [
-    { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: 'Circle', photoUrl: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
-    { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: 'Square', photoUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
-    { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: 'Triangle', photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
-    { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: 'Diamond', photoUrl: 'https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
+  // 1. Define initial candidates
+  DB.candidates = [
+    { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: 'Circle', photoUrl: 'https://picsum.photos/seed/c1/400/400', photoHint: 'man portrait' },
+    { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: 'Square', photoUrl: 'https://picsum.photos/seed/c2/400/400', photoHint: 'woman portrait' },
+    { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: 'Triangle', photoUrl: 'https://picsum.photos/seed/c3/400/400', photoHint: 'person portrait' },
+    { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: 'Diamond', photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: 'female portrait' },
   ];
-  DB.candidates = initialCandidates;
   
-  // Define initial raw Aadhaar numbers
-  const initialAadhaarNumbers = [
-    '123456789012', '210987654321', '345678901234', '456789012345',
+  // 2. Define all raw Aadhaar numbers
+  const allAadhaarNumbers = [
+    // Demo users (will have has_voted: false)
+    '123456789012', 
+    '111122223333', 
+    '444455556666',
+    // Pre-voted users (will have has_voted: true)
+    '210987654321', '345678901234', '456789012345',
     '567890123456', '678901234567', '789012345678', '890123456789',
     '987654321098', '876543210987', '765432109876', '654321098765',
-    '111122223333', '444455556666'
   ];
-
-  // Define which users are for the live demo (should not have voted)
   const demoAadhaarNumbers = new Set(['123456789012', '111122223333', '444455556666']);
-  
-  // Create the initial voter list
-  const initialVoters: Voter[] = initialAadhaarNumbers.map(aadhaar => {
+
+  // 3. Create the initial voter list
+  DB.voters = allAadhaarNumbers.map(aadhaar => {
     return {
       token: hashAadhaar(aadhaar),
-      // Mark as voted if NOT a demo user.
       has_voted: !demoAadhaarNumbers.has(aadhaar), 
     };
   });
-  DB.voters = initialVoters;
 
-  // Create a "blockchain" ledger entry
+  // 4. Create initial ledger entries ONLY for the pre-voted users
   const createLedgerEntry = (voterToken: string, candidateId: string, timestamp: number, previous_block_hash: string | null, id: number): LedgerEntry => {
     const voteData = { token: voterToken, candidate_id: candidateId, timestamp, previous_block_hash };
     const block_hash = createHash('sha256').update(JSON.stringify(voteData)).digest('hex');
     return { id, ...voteData, block_hash };
   };
 
-  // Generate the initial ledger ONLY for voters who have already voted
   const votedVoters = DB.voters.filter(v => v.has_voted);
   let lastHash: string | null = null;
   
   DB.ledger = votedVoters.map((voter, index) => {
     const candidateId = DB.candidates[index % DB.candidates.length].id;
-    const timestamp = Date.now() - (votedVoters.length - index) * 60000 * (Math.random() * 2 + 1); // Space out votes
+    // Spread out initial votes over the last few hours
+    const timestamp = Date.now() - (votedVoters.length - index) * 60000 * (Math.random() * 5 + 5); 
     const entry = createLedgerEntry(voter.token, candidateId, timestamp, lastHash, index + 1);
     lastHash = entry.block_hash;
     return entry;
   });
 
+  // 5. Initialize recent vote timestamps for malpractice detection
   DB.recentVoteTimestamps = DB.ledger.map(e => e.timestamp);
 };
 
-// Initialize the database on server start
+// Initialize the database only once on server start
 if (DB.voters.length === 0) {
   initializeDatabase();
 }
@@ -91,7 +91,6 @@ if (DB.voters.length === 0) {
 
 // Candidates
 export const getCandidates = async (): Promise<Candidate[]> => {
-  // Return a copy to prevent mutation
   return Promise.resolve(JSON.parse(JSON.stringify(DB.candidates)));
 };
 
@@ -119,7 +118,7 @@ export const markVoterAsVoted = async (token: string): Promise<void> => {
 
 // Ledger (Blockchain)
 export const getLedger = async (): Promise<LedgerEntry[]> => {
-  return Promise.resolve(DB.ledger);
+  return Promise.resolve(JSON.parse(JSON.stringify(DB.ledger)));
 }
 
 export const addVoteToLedger = async (voterToken: string, candidateId: string): Promise<LedgerEntry> => {
@@ -153,18 +152,20 @@ export const getVoteCounts = async (): Promise<VoteCount> => {
 
 // System State
 export const getSystemState = async (): Promise<SystemState> => {
-  return Promise.resolve(DB.systemState);
+  return Promise.resolve(JSON.parse(JSON.stringify(DB.systemState)));
 };
 
 export const setSystemPaused = async (isPaused: boolean): Promise<void> => {
   DB.systemState.systemPaused = isPaused;
+  // In a real app, you might also want to set a timer to automatically unpause.
   return Promise.resolve();
 };
 
 export const getRecentVoteCount = (seconds: number): number => {
     const now = Date.now();
     const threshold = now - seconds * 1000;
-    DB.recentVoteTimestamps = DB.recentVoteTimestamps.filter(ts => ts > threshold);
+    // Filter out old timestamps for efficiency
+    DB.recentVoteTimestamps = DB.recentVoteTimestamps.filter(ts => ts >= threshold);
     return DB.recentVoteTimestamps.length;
 }
 

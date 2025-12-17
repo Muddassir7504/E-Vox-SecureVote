@@ -1,5 +1,4 @@
 
-
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import VerificationForm from './components/verification-form';
@@ -14,7 +13,7 @@ export default async function AdminPage() {
   const voteCounts = await getVoteCounts();
   const voters = await getVoters();
   const totalVotes = Object.values(voteCounts).reduce((acc, count) => acc + count, 0);
-  const totalVerified = voters.length;
+  const totalRegisteredVoters = voters.length;
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -42,7 +41,7 @@ export default async function AdminPage() {
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{totalVerified}</div>
+                <div className="text-2xl font-bold">{totalRegisteredVoters}</div>
               </CardContent>
             </Card>
             <Card className="bg-card/50 backdrop-blur-sm transition-all hover:bg-card/70">
