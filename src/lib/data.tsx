@@ -6,10 +6,10 @@ import React from 'react';
 // --- INITIAL DATA ---
 
 const initialCandidates: Candidate[] = [
-  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Circle, photoUrl: 'https://picsum.photos/seed/c1/400/400', photoHint: "human portrait" },
-  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Square, photoUrl: 'https://picsum.photos/seed/c2/400/400', photoHint: "human portrait" },
-  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Triangle, photoUrl: 'https://picsum.photos/seed/c3/400/400', photoHint: "human portrait" },
-  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Diamond, photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: "human portrait" },
+  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Circle, photoUrl: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
+  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Square, photoUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
+  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Triangle, photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
+  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Diamond, photoUrl: 'https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=400&h=400&auto=format&fit=crop', photoHint: 'human portrait' },
 ];
 
 const initialAadhaarNumbers = [
