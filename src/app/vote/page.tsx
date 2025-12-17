@@ -15,9 +15,11 @@ function VotePageContent() {
   const searchParams = useSearchParams();
   const [kioskState, setKioskState] = useState<'locked' | 'validating' | 'unlocked' | 'voted' | 'error' | 'paused'>('validating');
   const [errorMessage, setErrorMessage] = useState('An unknown error occurred.');
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [voterToken, setVoterToken] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
+  
+  // Fetch candidates directly since it's client-side data.
+  const candidates: Candidate[] = getClientCandidates();
 
   useEffect(() => {
     const unlockToken = searchParams.get('unlock_token');
@@ -33,9 +35,6 @@ function VotePageContent() {
     const validateToken = async () => {
       const result = await validateUnlockTokenAction(unlockToken, vt);
       if (result.success) {
-        // Use client-side function to get candidates with symbols
-        const fetchedCandidates = getClientCandidates();
-        setCandidates(fetchedCandidates);
         setKioskState('unlocked');
       } else {
         setErrorMessage('Invalid or expired session. Please get verified again.');
