@@ -1,6 +1,5 @@
 import type { Candidate, Voter, LedgerEntry, UnlockToken, SystemState, VoteCount } from './types';
 import { createHash } from 'crypto';
-import React from 'react';
 
 // --- IN-MEMORY DATABASE ---
 // This is a simplified in-memory "database" for demonstration purposes.
@@ -48,13 +47,16 @@ const initializeDatabase = () => {
 
   // Define which users are for the live demo (should not have voted)
   const demoAadhaarNumbers = new Set(['123456789012', '111122223333', '444455556666']);
-
-  // Create the initial list of all voters
-  DB.voters = initialAadhaarNumbers.map(aadhaar => ({
-    token: hashAadhaar(aadhaar),
-    // By default, mark as voted if NOT a demo user.
-    has_voted: !demoAadhaarNumbers.has(aadhaar), 
-  }));
+  
+  // Create the initial voter list
+  const initialVoters: Voter[] = initialAadhaarNumbers.map(aadhaar => {
+    return {
+      token: hashAadhaar(aadhaar),
+      // Mark as voted if NOT a demo user.
+      has_voted: !demoAadhaarNumbers.has(aadhaar), 
+    };
+  });
+  DB.voters = initialVoters;
 
   // Create a "blockchain" ledger entry
   const createLedgerEntry = (voterToken: string, candidateId: string, timestamp: number, previous_block_hash: string | null, id: number): LedgerEntry => {
@@ -79,7 +81,9 @@ const initializeDatabase = () => {
 };
 
 // Initialize the database on server start
-initializeDatabase();
+if (DB.voters.length === 0) {
+  initializeDatabase();
+}
 
 
 // --- DATA ACCESS FUNCTIONS ---

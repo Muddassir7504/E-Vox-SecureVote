@@ -6,7 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { Candidate } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check, Circle, Square, Triangle, Diamond } from 'lucide-react';
+import { Check, Circle, Square, Triangle, Diamond, LucideProps } from 'lucide-react';
+import type { FC } from 'react';
 
 interface CandidateCardProps {
   candidate: Candidate;
@@ -15,7 +16,7 @@ interface CandidateCardProps {
 
 const LONG_PRESS_DURATION = 1500; // 1.5 seconds
 
-const symbolMap = {
+const symbolMap: { [key: string]: FC<LucideProps> } = {
     Circle,
     Square,
     Triangle,

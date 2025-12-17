@@ -4,7 +4,8 @@ import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { LedgerEntry, Candidate } from '@/lib/types';
-import { CheckCircle, Loader2, Circle, Square, Triangle, Diamond } from 'lucide-react';
+import { CheckCircle, Loader2, Circle, Square, Triangle, Diamond, LucideProps } from 'lucide-react';
+import type { FC } from 'react';
 
 interface VvpatProps {
   receipt: LedgerEntry;
@@ -13,7 +14,7 @@ interface VvpatProps {
 
 const DISPLAY_DURATION = 10; // seconds
 
-const symbolMap = {
+const symbolMap: { [key: string]: FC<LucideProps> } = {
     Circle,
     Square,
     Triangle,
