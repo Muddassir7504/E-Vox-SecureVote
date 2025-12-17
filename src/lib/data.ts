@@ -49,7 +49,9 @@ let recentVoteTimestamps: number[] = [];
 
 // Candidates
 export const getCandidates = async (): Promise<Candidate[]> => {
-  return Promise.resolve(candidates);
+  // We need to remove the partySymbol component because it cannot be serialized
+  const serializableCandidates = candidates.map(({ partySymbol, ...rest }) => rest);
+  return Promise.resolve(serializableCandidates as any);
 };
 
 // Voters
@@ -143,3 +145,8 @@ export const validateAndUseUnlockToken = async (token: string, voterToken: strin
     foundToken.used = true;
     return true;
 };
+
+// This function is not async, it's a helper to get client-side data
+export const getClientCandidates = (): Candidate[] => {
+    return initialCandidates;
+}

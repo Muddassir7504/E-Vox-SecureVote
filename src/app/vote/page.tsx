@@ -3,14 +3,13 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { validateUnlockTokenAction, castVoteAction } from '@/lib/actions';
-import { getCandidates } from '@/lib/data';
 import type { Candidate, LedgerEntry } from '@/lib/types';
 import CandidateCard from './components/candidate-card';
 import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getSystemState } from '@/lib/data'; // Note: this is a server function, can't be called directly
+import { getClientCandidates } from '@/lib/data';
 
 function VotePageContent() {
   const searchParams = useSearchParams();
@@ -19,15 +18,8 @@ function VotePageContent() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [voterToken, setVoterToken] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
-  const [systemPaused, setSystemPaused] = useState(false);
 
   useEffect(() => {
-    const checkSystemStatus = async () => {
-      // In a real app this would be a fetch to an API route
-      // For now we assume system is not paused initially. The castVote action will check for real.
-    };
-    checkSystemStatus();
-
     const unlockToken = searchParams.get('unlock_token');
     const vt = searchParams.get('voter_token');
 
@@ -41,7 +33,8 @@ function VotePageContent() {
     const validateToken = async () => {
       const result = await validateUnlockTokenAction(unlockToken, vt);
       if (result.success) {
-        const fetchedCandidates = await getCandidates();
+        // Use client-side function to get candidates with symbols
+        const fetchedCandidates = getClientCandidates();
         setCandidates(fetchedCandidates);
         setKioskState('unlocked');
       } else {

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import type { Candidate, VoteCount } from '@/lib/types';
 import { Card } from '@/components/ui/card';
+import { getClientCandidates } from '@/lib/data';
 
 type ChartData = {
   name: string;
@@ -15,19 +16,17 @@ export default function LiveChart() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
 
   useEffect(() => {
+    // Candidates data can be fetched once on the client as it's static
+    const clientCandidates = getClientCandidates();
+    setCandidates(clientCandidates);
+
     const fetchData = async () => {
       try {
-        const [votesRes, candidatesRes] = await Promise.all([
-            fetch('/api/votes', { cache: 'no-store' }),
-            fetch('/api/candidates', { cache: 'no-store' })
-        ]);
+        const votesRes = await fetch('/api/votes', { cache: 'no-store' });
         
         const votes: VoteCount = await votesRes.json();
-        const cands: Candidate[] = await candidatesRes.json();
-
-        setCandidates(cands);
-
-        const chartData = cands.map(candidate => ({
+        
+        const chartData = clientCandidates.map(candidate => ({
           name: candidate.name,
           votes: votes[candidate.id] || 0,
         }));
