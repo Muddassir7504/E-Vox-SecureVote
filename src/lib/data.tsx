@@ -60,6 +60,10 @@ export const getVoterByToken = async (token: string): Promise<Voter | undefined>
   return Promise.resolve(undefined);
 };
 
+export const getVoters = async (): Promise<Voter[]> => {
+  return Promise.resolve([...voters]);
+};
+
 export const markVoterAsVoted = async (token: string): Promise<void> => {
     const voter = voters.find(v => v.token === token);
     if (voter) {
