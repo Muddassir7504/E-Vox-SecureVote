@@ -1,0 +1,145 @@
+// This is a server-only module.
+import 'server-only';
+import type { Candidate, Voter, LedgerEntry, UnlockToken, SystemState, VoteCount } from './types';
+import { Sunrise, Flower2, Hand, Scale } from 'lucide-react';
+import { createHash } from 'crypto';
+import { PlaceHolderImages } from './placeholder-images';
+
+// --- INITIAL DATA ---
+
+const candidateImages = PlaceHolderImages;
+
+const initialCandidates: Candidate[] = [
+  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Sunrise, photoUrl: candidateImages.find(img => img.id === 'candidate-1')?.imageUrl || '', photoHint: candidateImages.find(img => img.id === 'candidate-1')?.imageHint || '' },
+  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Flower2, photoUrl: candidateImages.find(img => img.id === 'candidate-2')?.imageUrl || '', photoHint: candidateImages.find(img => img.id === 'candidate-2')?.imageHint || '' },
+  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Hand, photoUrl: candidateImages.find(img => img.id === 'candidate-3')?.imageUrl || '', photoHint: candidateImages.find(img => img.id === 'candidate-3')?.imageHint || '' },
+  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Scale, photoUrl: candidateImages.find(img => img.id === 'candidate-4')?.imageUrl || '', photoHint: candidateImages.find(img => img.id === 'candidate-4')?.imageHint || '' },
+];
+
+const initialAadhaarNumbers = [
+  '123456789012',
+  '210987654321',
+  '345678901234', // This one will be marked as already voted
+  '456789012345',
+  '567890123456',
+  '678901234567',
+  '789012345678',
+  '890123456789',
+];
+
+const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).digest('hex');
+
+const initialVoters: Voter[] = initialAadhaarNumbers.map(aadhaar => ({
+  token: hashAadhaar(aadhaar),
+  has_voted: aadhaar === '345678901234',
+}));
+
+
+// --- IN-MEMORY DATABASE ---
+
+let candidates: Candidate[] = [...initialCandidates];
+let voters: Voter[] = [...initialVoters];
+let ledger: LedgerEntry[] = [];
+let unlockTokens: UnlockToken[] = [];
+let systemState: SystemState = { systemPaused: false };
+let recentVoteTimestamps: number[] = [];
+
+
+// --- DATA ACCESS FUNCTIONS ---
+
+// Candidates
+export const getCandidates = async (): Promise<Candidate[]> => {
+  return Promise.resolve(candidates);
+};
+
+// Voters
+export const getVoterByToken = async (token: string): Promise<Voter | undefined> => {
+  return Promise.resolve(voters.find(v => v.token === token));
+};
+
+export const markVoterAsVoted = async (token: string): Promise<void> => {
+    const voter = await getVoterByToken(token);
+    if (voter) {
+        voter.has_voted = true;
+    }
+    return Promise.resolve();
+};
+
+// Ledger (Blockchain)
+export const getLedger = async (): Promise<LedgerEntry[]> => {
+  return Promise.resolve(ledger);
+}
+
+export const addVoteToLedger = async (voterToken: string, candidateId: string): Promise<LedgerEntry> => {
+  const previousBlockHash = ledger.length > 0 ? ledger[ledger.length - 1].block_hash : null;
+  const newVoteData = {
+      token: voterToken,
+      candidate_id: candidateId,
+      timestamp: Date.now(),
+      previous_block_hash: previousBlockHash,
+  };
+  const blockHash = createHash('sha256').update(JSON.stringify(newVoteData)).digest('hex');
+  
+  const newLedgerEntry: LedgerEntry = {
+    id: ledger.length + 1,
+    ...newVoteData,
+    block_hash: blockHash
+  };
+
+  ledger.push(newLedgerEntry);
+  recentVoteTimestamps.push(newLedgerEntry.timestamp);
+
+  return Promise.resolve(newLedgerEntry);
+};
+
+export const getVoteCounts = async (): Promise<VoteCount> => {
+  const counts: VoteCount = {};
+  initialCandidates.forEach(c => counts[c.id] = 0);
+  
+  for (const entry of ledger) {
+    if (counts[entry.candidate_id] !== undefined) {
+      counts[entry.candidate_id]++;
+    }
+  }
+  return Promise.resolve(counts);
+}
+
+// System State
+export const getSystemState = async (): Promise<SystemState> => {
+  return Promise.resolve(systemState);
+};
+
+export const setSystemPaused = async (isPaused: boolean): Promise<void> => {
+  systemState.systemPaused = isPaused;
+  return Promise.resolve();
+};
+
+export const getRecentVoteCount = (seconds: number): number => {
+    const now = Date.now();
+    const threshold = now - seconds * 1000;
+    recentVoteTimestamps = recentVoteTimestamps.filter(ts => ts > threshold);
+    return recentVoteTimestamps.length;
+}
+
+// Unlock Tokens
+export const createUnlockToken = async (voterToken: string): Promise<UnlockToken> => {
+    const token = createHash('sha256').update(`${voterToken}${Date.now()}${Math.random()}`).digest('hex');
+    const newUnlockToken: UnlockToken = {
+        token,
+        voterToken,
+        expires: Date.now() + 5 * 60 * 1000, // 5 minutes expiry
+        used: false,
+    };
+    unlockTokens.push(newUnlockToken);
+    return Promise.resolve(newUnlockToken);
+};
+
+export const validateAndUseUnlockToken = async (token: string, voterToken: string): Promise<boolean> => {
+    const foundToken = unlockTokens.find(ut => ut.token === token && ut.voterToken === voterToken);
+    if (!foundToken) return false;
+    if (foundToken.used) return false;
+    if (foundToken.expires < Date.now()) return false;
+
+    foundToken.used = true;
+    return true;
+};

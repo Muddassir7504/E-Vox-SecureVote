@@ -1,1 +1,5 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/malpractice-detection.ts';
+import '@/ai/flows/aadhaar-verification-feedback.ts';
