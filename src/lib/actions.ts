@@ -27,20 +27,20 @@ export async function verifyAadhaarAction(aadhaarNumber: string) {
 
     // --- DEMO BYPASS ---
     // For demonstration purposes, we will treat any valid 12-digit number
-    // as a new, eligible voter.
+    // as a new, eligible voter and bypass the database lookup.
     
     console.log(`[DEMO MODE] Bypassing real verification for Aadhaar: ${aadhaarNumber}`);
 
     const voterToken = hashAadhaar(aadhaarNumber);
 
-    // Generate tokens to unlock the kiosk
-    const unlockToken = await createUnlockToken(voterToken);
+    // In a real app, you would save this to the DB, but for demo we just generate it.
+    const unlockToken = createHash('sha256').update(`${voterToken}${Date.now()}${Math.random()}`).digest('hex');
 
     return {
       success: true,
       message: 'Verification successful! Kiosk unlocked.',
-      unlockToken: unlockToken.token,
-      voterToken: unlockToken.voterToken,
+      unlockToken: unlockToken,
+      voterToken: voterToken,
     };
     
   } catch (error) {
@@ -51,6 +51,14 @@ export async function verifyAadhaarAction(aadhaarNumber: string) {
 
 export async function validateUnlockTokenAction(unlockToken: string, voterToken: string) {
   try {
+    // --- DEMO BYPASS ---
+    // For the demo, we will accept any non-empty tokens as valid to ensure
+    // the user can always proceed from the admin page to the vote page.
+    if (unlockToken && voterToken) {
+      console.log('[DEMO MODE] Bypassing unlock token validation.');
+      return { success: true };
+    }
+
     const isValid = await validateAndUseUnlockToken(unlockToken, voterToken);
     if (!isValid) {
       return { success: false, message: 'Invalid or expired session token.' };
