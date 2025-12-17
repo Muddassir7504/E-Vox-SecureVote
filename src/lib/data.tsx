@@ -15,12 +15,16 @@ const initialCandidates: Candidate[] = [
 const initialAadhaarNumbers = [
   '123456789012',
   '210987654321',
-  '345678901234', // This one will be marked as already voted
+  '345678901234',
   '456789012345',
   '567890123456',
   '678901234567',
   '789012345678',
   '890123456789',
+  '987654321098',
+  '876543210987',
+  '765432109876',
+  '654321098765',
 ];
 
 const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).digest('hex');
@@ -28,7 +32,7 @@ const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).di
 const initialVoters: Voter[] = initialAadhaarNumbers.map((aadhaar, index) => ({
   token: hashAadhaar(aadhaar),
   // Mark some as voted for dummy data
-  has_voted: index < 2 || aadhaar === '345678901234',
+  has_voted: index < 5, 
 }));
 
 
@@ -48,17 +52,30 @@ const createLedgerEntry = (voterToken: string, candidateId: string, timestamp: n
     return { id, ...voteData, block_hash };
 };
 
-const initialLedger: LedgerEntry[] = [
-    createLedgerEntry(initialVoters[0].token, 'c2', Date.now() - 60000 * 5, null, 1),
-    createLedgerEntry(initialVoters[1].token, 'c1', Date.now() - 60000 * 3, 'hash1', 2),
-];
-initialLedger[1].previous_block_hash = initialLedger[0].block_hash;
+const generateInitialLedger = (): LedgerEntry[] => {
+    const ledger: LedgerEntry[] = [];
+    const votedTokens = initialVoters.filter(v => v.has_voted).map(v => v.token);
+    
+    let lastHash: string | null = null;
+
+    votedTokens.forEach((token, index) => {
+        const candidateId = initialCandidates[index % initialCandidates.length].id;
+        const timestamp = Date.now() - (votedTokens.length - index) * 60000 * Math.random() * 2;
+        const entry = createLedgerEntry(token, candidateId, timestamp, lastHash, index + 1);
+        ledger.push(entry);
+        lastHash = entry.block_hash;
+    });
+
+    return ledger;
+}
+
+const initialLedger: LedgerEntry[] = generateInitialLedger();
 
 
 let ledger: LedgerEntry[] = [...initialLedger];
 let unlockTokens: UnlockToken[] = [];
 let systemState: SystemState = { systemPaused: false };
-let recentVoteTimestamps: number[] = [Date.now() - 60000 * 5, Date.now() - 60000 * 3];
+let recentVoteTimestamps: number[] = initialLedger.map(e => e.timestamp);
 
 
 // --- DATA ACCESS FUNCTIONS ---
