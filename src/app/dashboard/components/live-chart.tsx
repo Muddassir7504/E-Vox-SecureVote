@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import type { Candidate, VoteCount } from '@/lib/types';
 import { Card } from '@/components/ui/card';
-import { getClientCandidates } from '@/lib/data';
 
 type ChartData = {
   name: string;
@@ -16,17 +15,24 @@ export default function LiveChart() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
 
   useEffect(() => {
-    // Candidates data can be fetched once on the client as it's static
-    const clientCandidates = getClientCandidates();
-    setCandidates(clientCandidates);
+    const fetchInitialData = async () => {
+        try {
+            const candidatesRes = await fetch('/api/candidates');
+            const clientCandidates: Candidate[] = await candidatesRes.json();
+            setCandidates(clientCandidates);
+            fetchData(clientCandidates);
+        } catch (error) {
+            console.error('Failed to fetch candidates:', error);
+        }
+    };
 
-    const fetchData = async () => {
+    const fetchData = async (currentCandidates: Candidate[]) => {
       try {
         const votesRes = await fetch('/api/votes', { cache: 'no-store' });
         
         const votes: VoteCount = await votesRes.json();
         
-        const chartData = clientCandidates.map(candidate => ({
+        const chartData = currentCandidates.map(candidate => ({
           name: candidate.name,
           votes: votes[candidate.id] || 0,
         }));
@@ -35,9 +41,16 @@ export default function LiveChart() {
         console.error('Failed to fetch chart data:', error);
       }
     };
+    
+    fetchInitialData();
 
-    fetchData();
-    const interval = setInterval(fetchData, 3000); // Poll every 3 seconds
+    const interval = setInterval(() => {
+        // We need to pass the current candidates to the fetch function
+        setCandidates(current => {
+            fetchData(current);
+            return current;
+        });
+    }, 3000); // Poll every 3 seconds
 
     return () => clearInterval(interval);
   }, []);
