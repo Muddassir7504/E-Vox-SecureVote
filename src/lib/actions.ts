@@ -82,8 +82,6 @@ export async function castVoteAction(voterToken: string, candidateId: string) {
     // 2. Check voter status
     const voter = await getVoterByToken(voterToken);
     if (voter && voter.has_voted) {
-      // This check is for the demo bypass where a voter might not exist yet
-      // but if they do and have voted, we stop them.
       return { success: false, message: 'Invalid voter or vote already cast.' };
     }
 
