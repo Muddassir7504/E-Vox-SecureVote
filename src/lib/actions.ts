@@ -49,13 +49,6 @@ export async function verifyAadhaarAction(aadhaarNumber: string) {
 
 export async function validateUnlockTokenAction(unlockToken: string, voterToken: string) {
   const isValid = await validateAndUseUnlockToken(unlockToken, voterToken);
-  // In a real application, you'd have a persistent store (like a database) for tokens.
-  // For this demo, the in-memory `unlockTokens` array can be unreliable during hot-reloads.
-  // This bypass makes the demo smoother in a dev environment.
-  if (process.env.NODE_ENV === 'development' && unlockToken && voterToken) {
-      console.log("DEV MODE: Bypassing unlock token validation for demo purposes.")
-      return { success: true };
-  }
   return { success: isValid };
 }
 
