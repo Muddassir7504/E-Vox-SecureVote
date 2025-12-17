@@ -50,7 +50,10 @@ export async function verifyAadhaarAction(aadhaarNumber: string) {
 
 export async function validateUnlockTokenAction(unlockToken: string, voterToken: string) {
   const isValid = await validateAndUseUnlockToken(unlockToken, voterToken);
-  return { success: isValid };
+  if (!isValid) {
+    return { success: false, message: 'Invalid or expired session token.' };
+  }
+  return { success: true };
 }
 
 export async function castVoteAction(voterToken: string, candidateId: string) {
@@ -84,6 +87,7 @@ export async function castVoteAction(voterToken: string, candidateId: string) {
 
   // 6. Revalidate paths to update dashboard
   revalidatePath('/dashboard');
+  revalidatePath('/admin');
   revalidatePath('/api/votes');
   revalidatePath('/api/ledger');
 

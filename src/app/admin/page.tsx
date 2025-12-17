@@ -38,7 +38,7 @@ export default async function AdminPage() {
             </Card>
             <Card className="bg-card/50 backdrop-blur-sm transition-all hover:bg-card/70">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Verified Voters</CardTitle>
+                <CardTitle className="text-sm font-medium">Registered Voters</CardTitle>
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>

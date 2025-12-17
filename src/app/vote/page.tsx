@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, Suspense, useMemo } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { validateUnlockTokenAction, castVoteAction } from '@/lib/actions';
 import type { Candidate, LedgerEntry } from '@/lib/types';
@@ -10,7 +10,6 @@ import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getCandidates } from '@/lib/data';
 
 function VotePageContent() {
   const searchParams = useSearchParams();
@@ -22,10 +21,18 @@ function VotePageContent() {
 
   useEffect(() => {
     const fetchCandidates = async () => {
-      // This fetch is not ideal but necessary without a proper client-side data fetching library
-      const res = await fetch('/api/candidates');
-      const data = await res.json();
-      setCandidates(data);
+      try {
+        const res = await fetch('/api/candidates');
+        if (!res.ok) {
+          throw new Error('Failed to fetch candidates');
+        }
+        const data = await res.json();
+        setCandidates(data);
+      } catch (error) {
+        console.error(error);
+        setErrorMessage('Could not load candidate information.');
+        setKioskState('error');
+      }
     };
     fetchCandidates();
   }, []);
