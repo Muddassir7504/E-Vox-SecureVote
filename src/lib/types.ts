@@ -5,7 +5,7 @@ export type Candidate = {
   id: string;
   name: string;
   party: string;
-  photoUrl: FC<{ className?: string }>;
+  photoUrl: string;
   photoHint: string;
   partySymbol: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
 };

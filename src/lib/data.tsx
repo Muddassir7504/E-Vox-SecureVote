@@ -1,38 +1,23 @@
 import type { Candidate, Voter, LedgerEntry, UnlockToken, SystemState, VoteCount } from './types';
-import { Circle, Square, Triangle, Diamond } from 'lucide-react';
+import { Sunrise, Flower2, Hand, Scale } from 'lucide-react';
 import { createHash } from 'crypto';
 import React from 'react';
 import { cn } from './utils';
 
-// --- SHAPE COMPONENTS ---
-const Shape1: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn("w-full h-full bg-red-500", className)} />
-);
-const Shape2: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn("w-full h-full bg-blue-500", className)} />
-);
-const Shape3: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn("w-full h-full bg-green-500", className)} />
-);
-const Shape4: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn("w-full h-full bg-yellow-500", className)} />
-);
-
-
 // --- INITIAL DATA ---
 
 const initialCandidates: Candidate[] = [
-  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Circle, photoUrl: Shape1, photoHint: "red square" },
-  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Square, photoUrl: Shape2, photoHint: "blue square" },
-  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Triangle, photoUrl: Shape3, photoHint: "green square" },
-  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Diamond, photoUrl: Shape4, photoHint: "yellow square" },
+  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Sunrise, photoUrl: 'https://picsum.photos/seed/c1/400/400', photoHint: "abstract art" },
+  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Flower2, photoUrl: 'https://picsum.photos/seed/c2/400/400', photoHint: "nature landscape" },
+  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Hand, photoUrl: 'https://picsum.photos/seed/c3/400/400', photoHint: "colorful pattern" },
+  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Scale, photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: "geometric shapes" },
 ];
 
 const initialAadhaarNumbers = [
   '123456789012',
   '210987654321',
   '345678901234', // This one will be marked as already voted
-  '45678-9012345',
+  '456789012345',
   '567890123456',
   '678901234567',
   '789012345678',
@@ -60,9 +45,9 @@ let recentVoteTimestamps: number[] = [];
 // --- DATA ACCESS FUNCTIONS ---
 
 // Candidates
-export const getCandidates = async (): Promise<Omit<Candidate, 'partySymbol' | 'photoUrl'>[]> => {
+export const getCandidates = async (): Promise<Omit<Candidate, 'partySymbol' | 'photoUrl'| 'photoHint'>[]> => {
   // We need to remove the partySymbol and photoUrl components because they cannot be serialized
-  const serializableCandidates = candidates.map(({ partySymbol, photoUrl, ...rest }) => rest);
+  const serializableCandidates = candidates.map(({ partySymbol, photoUrl, photoHint, ...rest }) => rest);
   return Promise.resolve(serializableCandidates);
 };
 
@@ -77,12 +62,9 @@ export const getVoterByToken = async (token: string): Promise<Voter | undefined>
 };
 
 export const markVoterAsVoted = async (token: string): Promise<void> => {
-    const voter = await getVoterByToken(token);
+    const voter = voters.find(v => v.token === token);
     if (voter) {
-        const originalVoter = voters.find(v => v.token === token);
-        if (originalVoter) {
-          originalVoter.has_voted = true;
-        }
+        voter.has_voted = true;
     }
     return Promise.resolve();
 };

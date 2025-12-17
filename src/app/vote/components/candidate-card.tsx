@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { Candidate } from '@/lib/types';
@@ -59,7 +60,6 @@ export default function CandidateCard({ candidate, onVote }: CandidateCardProps)
   };
 
   const PartySymbol = candidate.partySymbol;
-  const CandidateShape = candidate.photoUrl;
 
   return (
     <Card
@@ -75,12 +75,14 @@ export default function CandidateCard({ candidate, onVote }: CandidateCardProps)
       onTouchEnd={cancelPress}
     >
       <CardContent className="p-0 relative">
-        <div 
-          data-ai-hint={candidate.photoHint}
+        <Image 
+          src={candidate.photoUrl}
+          alt={`Photo of ${candidate.name}`}
+          width={400}
+          height={400}
           className="w-full h-auto object-cover aspect-square"
-        >
-            <CandidateShape className="w-full h-full"/>
-        </div>
+          data-ai-hint={candidate.photoHint}
+        />
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent p-6 text-white">
             <h2 className="text-3xl font-bold font-headline">{candidate.name}</h2>
             <div className="flex items-center gap-3 mt-2">
