@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { validateUnlockTokenAction, castVoteAction } from '@/lib/actions';
-import type { ClientCandidate, LedgerEntry } from '@/lib/types';
+import type { Candidate, LedgerEntry } from '@/lib/types';
 import CandidateCard from './components/candidate-card';
 import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getClientCandidates } from '@/lib/data.tsx';
+import { getCandidates } from '@/lib/data.tsx';
 
 function VotePageContent() {
   const searchParams = useSearchParams();
@@ -17,8 +17,17 @@ function VotePageContent() {
   const [errorMessage, setErrorMessage] = useState('An unknown error occurred.');
   const [voterToken, setVoterToken] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
-  
-  const candidates: ClientCandidate[] = getClientCandidates();
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+
+  useEffect(() => {
+    const fetchCandidates = async () => {
+      // This fetch is not ideal but necessary without a proper client-side data fetching library
+      const res = await fetch('/api/candidates');
+      const data = await res.json();
+      setCandidates(data);
+    };
+    fetchCandidates();
+  }, []);
 
   useEffect(() => {
     const unlockToken = searchParams.get('unlock_token');
@@ -35,7 +44,7 @@ function VotePageContent() {
       if (result.success) {
         setKioskState('unlocked');
       } else {
-        setErrorMessage('Invalid or expired session. Please get verified again.');
+        setErrorMessage(result.message || 'Invalid or expired session. Please get verified again.');
         setKioskState('error');
       }
     };
@@ -77,6 +86,14 @@ function VotePageContent() {
           </div>
         );
       case 'unlocked':
+        if (candidates.length === 0) {
+            return (
+                 <div className="flex flex-col items-center gap-4 text-muted-foreground animate-in fade-in-50 duration-500">
+                    <Loader2 className="w-12 h-12 animate-spin" />
+                    <p className="text-lg">Loading candidates...</p>
+                </div>
+            )
+        }
         return (
           <div className="w-full animate-in fade-in-50 duration-500">
             <div className="text-center mb-8">

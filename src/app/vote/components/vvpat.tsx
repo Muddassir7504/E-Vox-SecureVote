@@ -1,17 +1,26 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { LedgerEntry, ClientCandidate } from '@/lib/types';
-import { CheckCircle, Loader2 } from 'lucide-react';
+import type { LedgerEntry, Candidate } from '@/lib/types';
+import { CheckCircle, Loader2, Circle, Square, Triangle, Diamond } from 'lucide-react';
 
 interface VvpatProps {
   receipt: LedgerEntry;
-  candidates: ClientCandidate[];
+  candidates: Candidate[];
 }
 
 const DISPLAY_DURATION = 10; // seconds
+
+const symbolMap = {
+    Circle,
+    Square,
+    Triangle,
+    Diamond,
+};
+type SymbolName = keyof typeof symbolMap;
+
 
 export default function Vvpat({ receipt, candidates }: VvpatProps) {
   const [countdown, setCountdown] = useState(DISPLAY_DURATION);
@@ -32,7 +41,12 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
   }, []);
   
   const votedCandidate = candidates.find(c => c.id === receipt.candidate_id);
-  const PartySymbol = votedCandidate?.partySymbolComponent;
+
+  const PartySymbol = useMemo(() => {
+    if (!votedCandidate) return Circle;
+    return symbolMap[votedCandidate.partySymbol as SymbolName] || Circle;
+  }, [votedCandidate]);
+
 
   return (
     <Card className="w-full max-w-md text-center animate-in fade-in zoom-in-95 duration-500 bg-card/50 backdrop-blur-sm border-border/20">
@@ -64,7 +78,7 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
             <div className="text-left">
               <p className="font-bold text-lg">{votedCandidate.name}</p>
               <div className="flex items-center gap-2 text-muted-foreground">
-                {PartySymbol && <PartySymbol className="w-4 h-4 text-accent" />}
+                <PartySymbol className="w-4 h-4 text-accent" />
                 <span>{votedCandidate.party}</span>
               </div>
             </div>

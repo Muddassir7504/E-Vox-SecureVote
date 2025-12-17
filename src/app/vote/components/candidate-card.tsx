@@ -1,19 +1,28 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import type { ClientCandidate } from '@/lib/types';
+import type { Candidate } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Circle, Square, Triangle, Diamond } from 'lucide-react';
 
 interface CandidateCardProps {
-  candidate: ClientCandidate;
+  candidate: Candidate;
   onVote: (candidateId: string) => void;
 }
 
 const LONG_PRESS_DURATION = 1500; // 1.5 seconds
+
+const symbolMap = {
+    Circle,
+    Square,
+    Triangle,
+    Diamond,
+};
+type SymbolName = keyof typeof symbolMap;
+
 
 export default function CandidateCard({ candidate, onVote }: CandidateCardProps) {
   const [isPressing, setIsPressing] = useState(false);
@@ -59,7 +68,9 @@ export default function CandidateCard({ candidate, onVote }: CandidateCardProps)
     onVote(candidate.id);
   };
 
-  const PartySymbol = candidate.partySymbolComponent;
+  const PartySymbol = useMemo(() => {
+    return symbolMap[candidate.partySymbol as SymbolName] || Circle;
+  }, [candidate.partySymbol]);
 
   return (
     <Card
