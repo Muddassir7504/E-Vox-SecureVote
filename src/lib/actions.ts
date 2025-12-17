@@ -1,3 +1,4 @@
+
 'use server';
 
 import { createHash } from 'crypto';
@@ -10,7 +11,7 @@ import {
   markVoterAsVoted,
   getRecentVoteCount,
   setSystemPaused,
-} from './data.tsx';
+} from './data';
 import { aadhaarVerificationFeedback } from '@/ai/flows/aadhaar-verification-feedback';
 import { checkVotingSpeed } from '@/ai/flows/malpractice-detection';
 import { revalidatePath } from 'next/cache';

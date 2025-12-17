@@ -1,10 +1,11 @@
 
+
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import VerificationForm from './components/verification-form';
 import LiveChart from '@/app/dashboard/components/live-chart';
 import SystemStatus from '@/app/dashboard/components/system-status';
-import { getVoteCounts, getVoters } from '@/lib/data.tsx';
+import { getVoteCounts, getVoters } from '@/lib/data';
 import { Suspense } from 'react';
 import { Loader2, Users, Vote } from 'lucide-react';
 

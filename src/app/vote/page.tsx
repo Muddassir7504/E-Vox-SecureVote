@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, Suspense, useMemo } from 'react';
@@ -9,7 +10,7 @@ import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getCandidates } from '@/lib/data.tsx';
+import { getCandidates } from '@/lib/data';
 
 function VotePageContent() {
   const searchParams = useSearchParams();
