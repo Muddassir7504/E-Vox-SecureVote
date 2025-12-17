@@ -1,4 +1,4 @@
-import { getVoteCounts } from '@/lib/data.tsx';
+import { getVoteCounts } from '@/lib/data';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';

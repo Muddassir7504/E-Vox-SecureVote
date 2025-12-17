@@ -9,7 +9,7 @@ import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getClientCandidates } from '@/lib/data.tsx';
+import { getClientCandidates } from '@/lib/data';
 
 function VotePageContent() {
   const searchParams = useSearchParams();

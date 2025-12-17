@@ -1,4 +1,4 @@
-import { getCandidates } from '@/lib/data.tsx';
+import { getCandidates } from '@/lib/data';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
