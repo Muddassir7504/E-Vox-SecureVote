@@ -9,7 +9,7 @@ import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lock, Loader2, ServerCrash, ShieldAlert } from 'lucide-react';
-import { getClientCandidates } from '@/lib/data';
+import { getClientCandidates } from '@/lib/data.tsx';
 
 function VotePageContent() {
   const searchParams = useSearchParams();
@@ -30,9 +30,8 @@ function VotePageContent() {
       return;
     }
 
-    setVoterToken(vt);
-
     const validateToken = async () => {
+      setVoterToken(vt);
       const result = await validateUnlockTokenAction(unlockToken, vt);
       if (result.success) {
         setKioskState('unlocked');
@@ -83,7 +82,7 @@ function VotePageContent() {
               <h1 className="text-3xl font-bold font-headline">Cast Your Vote</h1>
               <p className="text-muted-foreground">Long-press (hold for 2 seconds) on your chosen candidate.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full max-w-4xl">
               {candidates.map(candidate => (
                 <CandidateCard key={candidate.id} candidate={candidate} onVote={handleVote} />
               ))}
@@ -136,7 +135,7 @@ function VotePageContent() {
   return (
     <div className="flex flex-col min-h-screen">
       <AppHeader />
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
         {renderContent()}
       </main>
     </div>
