@@ -35,10 +35,12 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
   const PartySymbol = votedCandidate?.partySymbol;
 
   return (
-    <Card className="w-full max-w-md text-center animate-in fade-in zoom-in-95">
+    <Card className="w-full max-w-md text-center animate-in fade-in zoom-in-95 duration-500 bg-card/50 backdrop-blur-sm border-border/20">
       <CardHeader>
         <div className="flex justify-center mb-4">
-          <CheckCircle className="w-16 h-16 text-green-500" />
+          <div className="w-20 h-20 bg-accent/80 rounded-full flex items-center justify-center animate-in zoom-in-50 duration-500">
+            <CheckCircle className="w-16 h-16 text-accent-foreground" />
+          </div>
         </div>
         <CardTitle className="font-headline text-2xl">Vote Confirmed</CardTitle>
         <CardDescription>
@@ -47,7 +49,7 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         {votedCandidate && (
-          <div className="border rounded-lg p-4 flex items-center space-x-4 bg-secondary/30">
+          <div className="border rounded-lg p-4 flex items-center space-x-4 bg-secondary/30 border-border/30">
             <div 
               data-ai-hint={votedCandidate.photoHint}
               className="w-16 h-16 rounded-full aspect-square object-cover overflow-hidden relative"
@@ -62,13 +64,13 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
             <div className="text-left">
               <p className="font-bold text-lg">{votedCandidate.name}</p>
               <div className="flex items-center gap-2 text-muted-foreground">
-                {PartySymbol && <PartySymbol className="w-4 h-4" />}
+                {PartySymbol && <PartySymbol className="w-4 h-4 text-accent" />}
                 <span>{votedCandidate.party}</span>
               </div>
             </div>
           </div>
         )}
-        <div className="text-xs text-muted-foreground space-y-1 font-code">
+        <div className="text-xs text-muted-foreground space-y-1 font-code bg-black/20 p-3 rounded-md">
           <p>Timestamp: {new Date(receipt.timestamp).toLocaleString()}</p>
           <p className="truncate">Block Hash: {receipt.block_hash}</p>
         </div>

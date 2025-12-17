@@ -16,17 +16,17 @@ export default async function AdminPage() {
   const totalVerified = voters.length;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 animate-in fade-in-50 duration-500">
         <div className="container mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Oversee and manage the election process.</p>
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">Admin Dashboard</h1>
+            <p className="text-muted-foreground mt-2">Oversee and manage the election process.</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3 mb-6">
-            <Card>
+            <Card className="bg-card/50 backdrop-blur-sm transition-all hover:bg-card/70">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Total Votes Cast</CardTitle>
                 <Vote className="h-4 w-4 text-muted-foreground" />
@@ -35,7 +35,7 @@ export default async function AdminPage() {
                 <div className="text-2xl font-bold">{totalVotes}</div>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-card/50 backdrop-blur-sm transition-all hover:bg-card/70">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Verified Voters</CardTitle>
                 <Users className="h-4 w-4 text-muted-foreground" />
@@ -44,7 +44,7 @@ export default async function AdminPage() {
                 <div className="text-2xl font-bold">{totalVerified}</div>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="bg-card/50 backdrop-blur-sm transition-all hover:bg-card/70">
                <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">System Status</CardTitle>
               </CardHeader>
@@ -58,7 +58,7 @@ export default async function AdminPage() {
           
           <div className="grid gap-8 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Card className="h-full shadow-lg">
+              <Card className="h-full bg-card/50 backdrop-blur-sm border-border/20">
                 <CardHeader>
                   <CardTitle>Live Vote Count</CardTitle>
                   <CardDescription>Total votes cast for each candidate.</CardDescription>

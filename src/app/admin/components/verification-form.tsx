@@ -61,10 +61,12 @@ export default function VerificationForm() {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className="bg-card/50 backdrop-blur-sm border-border/20">
       <CardHeader>
         <div className="flex items-center gap-4">
-          <ShieldCheck className="w-8 h-8 text-primary" />
+          <div className="p-3 bg-primary/10 rounded-full border-2 border-primary/20">
+            <ShieldCheck className="w-8 h-8 text-primary" />
+          </div>
           <div>
             <CardTitle className="text-xl font-headline">Validation Desk</CardTitle>
             <CardDescription>
@@ -75,7 +77,7 @@ export default function VerificationForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {alertState && (
-          <Alert variant={alertState.type === 'error' ? 'destructive' : 'default'}>
+          <Alert variant={alertState.type === 'error' ? 'destructive' : 'default'} className="bg-background/80">
             {alertState.type === 'success' ? (
               <CheckCircle className="h-4 w-4" />
             ) : (
@@ -105,13 +107,14 @@ export default function VerificationForm() {
                       maxLength={12}
                       autoComplete="off"
                       disabled={isSubmitting}
+                      className="bg-input/50"
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="w-full transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/30" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying...

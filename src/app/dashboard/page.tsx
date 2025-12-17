@@ -7,18 +7,20 @@ import { Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
-      <main className="flex-1 p-4 sm:p-6 md:p-8">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 animate-in fade-in-50 duration-500">
         <div className="container mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold font-headline">Live Dashboard</h1>
-            <p className="text-muted-foreground">Real-time voting data and security log.</p>
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold font-headline bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+              Live Dashboard
+            </h1>
+            <p className="text-muted-foreground mt-2">Real-time voting data and security log.</p>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-5">
             <div className="lg:col-span-3">
-              <Card className="h-full shadow-lg">
+              <Card className="h-full bg-card/50 backdrop-blur-sm border-border/20">
                 <CardHeader>
                   <CardTitle>Live Vote Count</CardTitle>
                   <CardDescription>Total votes cast for each candidate.</CardDescription>
@@ -31,7 +33,7 @@ export default function DashboardPage() {
               </Card>
             </div>
             <div className="lg:col-span-2">
-              <Card className="h-full shadow-lg">
+              <Card className="h-full bg-card/50 backdrop-blur-sm border-border/20">
                 <CardHeader>
                   <CardTitle>Security Log</CardTitle>
                   <CardDescription>Simulated blockchain ledger of verified votes.</CardDescription>

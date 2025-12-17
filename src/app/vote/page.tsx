@@ -18,7 +18,6 @@ function VotePageContent() {
   const [voterToken, setVoterToken] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
   
-  // Fetch candidates directly since it's client-side data.
   const candidates: Candidate[] = getClientCandidates();
 
   useEffect(() => {
@@ -46,12 +45,14 @@ function VotePageContent() {
 
   const handleVote = async (candidateId: string) => {
     if (!voterToken) return;
-
+    
+    // Optimistically move to voted state
+    setKioskState('voted');
+    
     try {
       const result = await castVoteAction(voterToken, candidateId);
       if (result.success && result.receipt) {
         setReceipt(result.receipt);
-        setKioskState('voted');
       } else {
         setErrorMessage(result.message || 'Failed to cast vote.');
         if (result.message?.includes('paused')) {
@@ -70,30 +71,39 @@ function VotePageContent() {
     switch (kioskState) {
       case 'validating':
         return (
-          <div className="flex flex-col items-center gap-4 text-muted-foreground">
+          <div className="flex flex-col items-center gap-4 text-muted-foreground animate-in fade-in-50 duration-500">
             <Loader2 className="w-12 h-12 animate-spin text-primary" />
             <p className="text-lg">Validating session...</p>
           </div>
         );
       case 'unlocked':
         return (
-          <>
+          <div className="w-full animate-in fade-in-50 duration-500">
             <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold font-headline">Cast Your Vote</h1>
-              <p className="text-muted-foreground">Long-press (hold for 2 seconds) on your chosen candidate.</p>
+              <h1 className="text-3xl md:text-4xl font-bold font-headline">Cast Your Vote</h1>
+              <p className="text-muted-foreground mt-2">Press and hold for 1.5 seconds on your chosen candidate.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full max-w-4xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full max-w-4xl mx-auto">
               {candidates.map(candidate => (
                 <CandidateCard key={candidate.id} candidate={candidate} onVote={handleVote} />
               ))}
             </div>
-          </>
+          </div>
         );
       case 'voted':
-        return receipt && <Vvpat receipt={receipt} candidates={candidates} />;
+        // Show a temporary loading state for the receipt
+        if (!receipt) {
+            return (
+                 <div className="flex flex-col items-center gap-4 text-muted-foreground animate-in fade-in-50 duration-500">
+                    <Loader2 className="w-12 h-12 animate-spin text-accent" />
+                    <p className="text-lg">Recording vote securely...</p>
+                </div>
+            )
+        }
+        return <Vvpat receipt={receipt} candidates={candidates} />;
       case 'paused':
         return (
-          <Card className="w-full max-w-lg text-center">
+          <Card className="w-full max-w-lg text-center bg-destructive/10 border-destructive/30 animate-in fade-in-50 duration-500">
             <CardHeader>
               <div className="flex justify-center mb-4"><ShieldAlert className="w-16 h-16 text-destructive" /></div>
               <CardTitle className="font-headline text-2xl">System Temporarily Paused</CardTitle>
@@ -106,7 +116,7 @@ function VotePageContent() {
         );
       case 'error':
         return (
-          <Card className="w-full max-w-lg text-center">
+          <Card className="w-full max-w-lg text-center bg-destructive/10 border-destructive/30 animate-in fade-in-50 duration-500">
             <CardHeader>
               <div className="flex justify-center mb-4"><ServerCrash className="w-16 h-16 text-destructive" /></div>
               <CardTitle className="font-headline text-2xl">Session Error</CardTitle>
@@ -119,9 +129,13 @@ function VotePageContent() {
       case 'locked':
       default:
         return (
-          <Card className="w-full max-w-lg text-center">
+          <Card className="w-full max-w-lg text-center bg-card/50 backdrop-blur-sm border-border/20 animate-in fade-in-50 duration-500">
             <CardHeader>
-              <div className="flex justify-center mb-4"><Lock className="w-16 h-16 text-primary" /></div>
+              <div className="flex justify-center mb-4">
+                <div className="p-4 bg-primary/10 rounded-full border-2 border-primary/20">
+                    <Lock className="w-16 h-16 text-primary" />
+                </div>
+              </div>
               <CardTitle className="font-headline text-2xl">Voting Kiosk Locked</CardTitle>
               <CardDescription>
                 This kiosk must be unlocked by a polling officer from the validation desk.
@@ -145,7 +159,7 @@ function VotePageContent() {
 
 export default function VotePage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div className="flex h-screen w-full items-center justify-center"><Loader2 className="w-8 h-8 animate-spin" /></div>}>
             <VotePageContent />
         </Suspense>
     )

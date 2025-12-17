@@ -29,11 +29,18 @@ const initialAadhaarNumbers = [
 
 const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).digest('hex');
 
-const initialVoters: Voter[] = initialAadhaarNumbers.map((aadhaar, index) => ({
+const initialVoters: Voter[] = initialAadhaarNumbers.map((aadhaar) => ({
   token: hashAadhaar(aadhaar),
-  // Mark some as voted for dummy data, but ensure the first one (123456789012) is NOT voted.
-  has_voted: index > 0 && index < 5, 
+  has_voted: false, 
 }));
+
+// Mark some as voted, but ensure 123456789012 is NOT voted.
+const votedIndexes = [2, 3, 4, 6, 8, 10];
+votedIndexes.forEach(i => {
+  if (initialVoters[i]) {
+    initialVoters[i].has_voted = true;
+  }
+})
 
 
 // --- IN-MEMORY DATABASE ---
@@ -60,7 +67,7 @@ const generateInitialLedger = (): LedgerEntry[] => {
 
     votedTokens.forEach((token, index) => {
         const candidateId = initialCandidates[index % initialCandidates.length].id;
-        const timestamp = Date.now() - (votedTokens.length - index) * 60000 * Math.random() * 2;
+        const timestamp = Date.now() - (votedTokens.length - index) * 60000 * (Math.random() * 2 + 1); // Space out votes
         const entry = createLedgerEntry(token, candidateId, timestamp, lastHash, index + 1);
         ledger.push(entry);
         lastHash = entry.block_hash;
