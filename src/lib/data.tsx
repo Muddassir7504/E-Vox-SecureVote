@@ -1,5 +1,5 @@
 import type { Candidate, Voter, LedgerEntry, UnlockToken, SystemState, VoteCount } from './types';
-import { Sunrise, Flower2, Hand, Scale } from 'lucide-react';
+import { Circle, Square, Triangle, Diamond } from 'lucide-react';
 import { createHash } from 'crypto';
 import React from 'react';
 import { cn } from './utils';
@@ -7,10 +7,10 @@ import { cn } from './utils';
 // --- INITIAL DATA ---
 
 const initialCandidates: Candidate[] = [
-  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Sunrise, photoUrl: 'https://picsum.photos/seed/c1/400/400', photoHint: "abstract art" },
-  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Flower2, photoUrl: 'https://picsum.photos/seed/c2/400/400', photoHint: "nature landscape" },
-  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Hand, photoUrl: 'https://picsum.photos/seed/c3/400/400', photoHint: "colorful pattern" },
-  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Scale, photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: "geometric shapes" },
+  { id: 'c1', name: 'Aarav Sharma', party: 'Vikas Party', partySymbol: Circle, photoUrl: 'https://picsum.photos/seed/c1/400/400', photoHint: "human portrait" },
+  { id: 'c2', name: 'Priya Singh', party: 'Samriddhi Party', partySymbol: Square, photoUrl: 'https://picsum.photos/seed/c2/400/400', photoHint: "human portrait" },
+  { id: 'c3', name: 'Rohan Gupta', party: 'Ekta Party', partySymbol: Triangle, photoUrl: 'https://picsum.photos/seed/c3/400/400', photoHint: "human portrait" },
+  { id: 'c4', name: 'Anika Reddy', party: 'Nyay Party', partySymbol: Diamond, photoUrl: 'https://picsum.photos/seed/c4/400/400', photoHint: "human portrait" },
 ];
 
 const initialAadhaarNumbers = [
