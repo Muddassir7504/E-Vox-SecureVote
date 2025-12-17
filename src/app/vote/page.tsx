@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { validateUnlockTokenAction, castVoteAction } from '@/lib/actions';
-import type { Candidate, LedgerEntry } from '@/lib/types';
+import type { ClientCandidate, LedgerEntry } from '@/lib/types';
 import CandidateCard from './components/candidate-card';
 import Vvpat from './components/vvpat';
 import { AppHeader } from '@/components/app-header';
@@ -18,7 +18,7 @@ function VotePageContent() {
   const [voterToken, setVoterToken] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LedgerEntry | null>(null);
   
-  const candidates: Candidate[] = getClientCandidates();
+  const candidates: ClientCandidate[] = getClientCandidates();
 
   useEffect(() => {
     const unlockToken = searchParams.get('unlock_token');

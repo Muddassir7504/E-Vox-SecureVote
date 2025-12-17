@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import type { LedgerEntry, Candidate } from '@/lib/types';
+import type { LedgerEntry, ClientCandidate } from '@/lib/types';
 import { CheckCircle, Loader2 } from 'lucide-react';
 
 interface VvpatProps {
   receipt: LedgerEntry;
-  candidates: Candidate[];
+  candidates: ClientCandidate[];
 }
 
 const DISPLAY_DURATION = 10; // seconds
@@ -32,7 +32,7 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
   }, []);
   
   const votedCandidate = candidates.find(c => c.id === receipt.candidate_id);
-  const PartySymbol = votedCandidate?.partySymbol;
+  const PartySymbol = votedCandidate?.partySymbolComponent;
 
   return (
     <Card className="w-full max-w-md text-center animate-in fade-in zoom-in-95 duration-500 bg-card/50 backdrop-blur-sm border-border/20">

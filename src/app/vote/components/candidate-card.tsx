@@ -4,12 +4,12 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import type { Candidate } from '@/lib/types';
+import type { ClientCandidate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 
 interface CandidateCardProps {
-  candidate: Candidate;
+  candidate: ClientCandidate;
   onVote: (candidateId: string) => void;
 }
 
@@ -59,7 +59,7 @@ export default function CandidateCard({ candidate, onVote }: CandidateCardProps)
     onVote(candidate.id);
   };
 
-  const PartySymbol = candidate.partySymbol;
+  const PartySymbol = candidate.partySymbolComponent;
 
   return (
     <Card

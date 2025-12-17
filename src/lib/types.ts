@@ -7,7 +7,11 @@ export type Candidate = {
   party: string;
   photoUrl: string;
   photoHint: string;
-  partySymbol: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
+  partySymbol: string;
+};
+
+export type ClientCandidate = Candidate & {
+  partySymbolComponent: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
 };
 
 export type Voter = {
