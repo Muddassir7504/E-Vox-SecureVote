@@ -2,7 +2,6 @@ import type { Candidate, Voter, LedgerEntry, UnlockToken, SystemState, VoteCount
 import { Circle, Square, Triangle, Diamond } from 'lucide-react';
 import { createHash } from 'crypto';
 import React from 'react';
-import { cn } from './utils';
 
 // --- INITIAL DATA ---
 
