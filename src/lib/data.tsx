@@ -31,8 +31,8 @@ const hashAadhaar = (aadhaar: string) => createHash('sha256').update(aadhaar).di
 
 const initialVoters: Voter[] = initialAadhaarNumbers.map((aadhaar, index) => ({
   token: hashAadhaar(aadhaar),
-  // Mark some as voted for dummy data
-  has_voted: index < 5, 
+  // Mark some as voted for dummy data, but ensure the first one (123456789012) is NOT voted.
+  has_voted: index > 0 && index < 5, 
 }));
 
 
