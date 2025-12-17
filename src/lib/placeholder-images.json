@@ -1,28 +1,3 @@
 {
-  "placeholderImages": [
-    {
-      "id": "candidate-1",
-      "description": "Photo of Aarav Sharma",
-      "imageUrl": "https://images.unsplash.com/photo-1616002851413-ebcc9611139d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxpbmRpYW4lMjBtYW58ZW58MHx8fHwxNzY1ODg5MTgxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "indian man"
-    },
-    {
-      "id": "candidate-2",
-      "description": "Photo of Priya Singh",
-      "imageUrl": "https://images.unsplash.com/photo-1533128361669-69c065857a13?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8aW5kaWFuJTIwd29tYW58ZW58MHx8fHwxNzY1ODg5MTgxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "indian woman"
-    },
-    {
-      "id": "candidate-3",
-      "description": "Photo of Rohan Gupta",
-      "imageUrl": "https://images.unsplash.com/photo-1653491950560-9bad57df5bf0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxpbmRpYW4lMjBtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjU5NjQ2ODN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "indian man portrait"
-    },
-    {
-      "id": "candidate-4",
-      "description": "Photo of Anika Reddy",
-      "imageUrl": "https://images.unsplash.com/photo-1730037656354-95205ee826d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8aW5kaWFuJTIwd29tYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjU5OTA2Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "indian woman portrait"
-    }
-  ]
+  "placeholderImages": []
 }

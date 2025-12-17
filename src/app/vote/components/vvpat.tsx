@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { LedgerEntry, Candidate } from '@/lib/types';
 import { CheckCircle, Loader2 } from 'lucide-react';
-import Image from 'next/image';
 
 interface VvpatProps {
   receipt: LedgerEntry;
@@ -33,6 +32,7 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
   
   const votedCandidate = candidates.find(c => c.id === receipt.candidate_id);
   const PartySymbol = votedCandidate?.partySymbol;
+  const CandidateShape = votedCandidate?.photoUrl;
 
   return (
     <Card className="w-full max-w-md text-center animate-in fade-in zoom-in-95">
@@ -46,16 +46,14 @@ export default function Vvpat({ receipt, candidates }: VvpatProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {votedCandidate && (
+        {votedCandidate && CandidateShape && (
           <div className="border rounded-lg p-4 flex items-center space-x-4 bg-secondary/30">
-            <Image 
-              src={votedCandidate.photoUrl} 
-              alt={votedCandidate.name}
+            <div 
               data-ai-hint={votedCandidate.photoHint}
-              width={64}
-              height={64}
-              className="rounded-full aspect-square object-cover"
-            />
+              className="w-16 h-16 rounded-full aspect-square object-cover overflow-hidden"
+            >
+              <CandidateShape />
+            </div>
             <div className="text-left">
               <p className="font-bold text-lg">{votedCandidate.name}</p>
               <div className="flex items-center gap-2 text-muted-foreground">

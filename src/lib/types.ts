@@ -1,11 +1,11 @@
 import type { LucideProps } from "lucide-react";
-import type { ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ForwardRefExoticComponent, RefAttributes, FC } from "react";
 
 export type Candidate = {
   id: string;
   name: string;
   party: string;
-  photoUrl: string;
+  photoUrl: FC<{ className?: string }>;
   photoHint: string;
   partySymbol: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
 };
