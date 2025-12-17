@@ -59,6 +59,7 @@ export async function validateUnlockTokenAction(unlockToken: string, voterToken:
       return { success: true };
     }
 
+    // The code below is kept for completeness but is bypassed in demo mode.
     const isValid = await validateAndUseUnlockToken(unlockToken, voterToken);
     if (!isValid) {
       return { success: false, message: 'Invalid or expired session token.' };
@@ -99,11 +100,11 @@ export async function castVoteAction(voterToken: string, candidateId: string) {
       return { success: false, message: 'System is temporarily paused due to high voting frequency. Please contact an official.' };
     }
 
+    // 5. Mark voter as voted (this will create them if they don't exist in demo mode)
+    await markVoterAsVoted(voterToken);
+
     // 4. Record the vote (blockchain simulator)
     const ledgerEntry = await addVoteToLedger(voterToken, candidateId);
-
-    // 5. Mark voter as voted
-    await markVoterAsVoted(voterToken);
 
     // 6. Revalidate paths to update dashboards in real-time
     revalidatePath('/dashboard');
